@@ -1,0 +1,138 @@
+{
+  "status": "OK",
+  "analysis_mode": "demo_cached",
+  "openings": [
+    {
+      "port_id": "port_body_01",
+      "start_ms": 2000,
+      "key_ms": 2400,
+      "end_ms": 2800,
+      "signal_type": "body_cut_by_edge",
+      "edge": "bottom",
+      "anchor_xy": [0.51, 0.78],
+      "motion_vector": [0.0, 0.18],
+      "subject": "speaker_waist",
+      "source_action": "say_stable_then_pause",
+      "compatible_grammars": ["body_extension", "false_causality"],
+      "evidence": ["腰部被底边裁断", "台词结束后停顿 420ms"],
+      "confidence": 0.93
+    },
+    {
+      "port_id": "port_gaze_02",
+      "start_ms": 2750,
+      "key_ms": 3100,
+      "end_ms": 3500,
+      "signal_type": "stable_gaze_to_edge",
+      "edge": "right",
+      "anchor_xy": [0.84, 0.33],
+      "motion_vector": [0.61, -0.08],
+      "subject": "speaker_gaze",
+      "source_action": "look_right_then_hold",
+      "compatible_grammars": ["offscreen_world", "gaze_chain"],
+      "evidence": ["视线稳定 550ms", "射线命中右边界"],
+      "confidence": 0.88
+    },
+    {
+      "port_id": "port_table_03",
+      "start_ms": 3650,
+      "key_ms": 4000,
+      "end_ms": 4400,
+      "signal_type": "impact_peak",
+      "edge": "right",
+      "anchor_xy": [0.67, 0.68],
+      "motion_vector": [0.02, 0.81],
+      "subject": "speaker_fist",
+      "source_action": "tap_table",
+      "compatible_grammars": ["false_causality", "role_escalation"],
+      "evidence": ["手部向下速度峰值", "敲桌音频瞬态"],
+      "confidence": 0.85
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "candidate_catch",
+      "port_id": "port_body_01",
+      "relation": "catch",
+      "primary_grammar": "body_extension",
+      "title": "借她一双端坐的腿",
+      "action_contract": {
+        "entry_edge": "top",
+        "key_ms": 2400,
+        "anchor_xy": [0.51, 0.02],
+        "action": "腿保持端坐",
+        "exit": "hold"
+      }
+    },
+    {
+      "candidate_id": "candidate_twist",
+      "port_id": "port_body_01",
+      "relation": "twist",
+      "primary_grammar": "body_extension",
+      "title": "给她一双已经离职的腿",
+      "action_contract": {
+        "entry_edge": "top",
+        "key_ms": 2400,
+        "anchor_xy": [0.51, 0.02],
+        "action": "鸭脚蹼腿从慢到疯跑",
+        "exit": "kick_right"
+      }
+    },
+    {
+      "candidate_id": "candidate_continue",
+      "port_id": "port_body_01",
+      "relation": "continue",
+      "primary_grammar": "false_causality",
+      "title": "把动力踢给下一位",
+      "action_contract": {
+        "entry_edge": "top",
+        "key_ms": 2400,
+        "anchor_xy": [0.51, 0.02],
+        "action": "疯跑后向右踢出",
+        "exit": "right"
+      }
+    }
+  ],
+  "selected_candidate_id": "candidate_twist",
+  "capture_prompt": "她说稳住，你就从腰线下开始蹬。",
+  "capture_guide": {
+    "entry_edge": "top",
+    "key_ms": 2400,
+    "anchor_xy": [0.51, 0.02],
+    "ghost_path": [[0.51, 0.0], [0.51, 0.02]],
+    "haptic_ms": 2400,
+    "maximum_take_ms": 10000
+  },
+  "edit_recipe": {
+    "layout": "horizontal_split",
+    "source_trim_ms": [1200, 5200],
+    "response_trim_ms": [600, 4600],
+    "response_offset_ms": 2200,
+    "mirror_response": false,
+    "response_speed": 1.0,
+    "source_volume": 1.0,
+    "response_volume": 0.72,
+    "seam_visible": true,
+    "background_fusion": false,
+    "attribution": ["seed_stable_001", "capture_user_001"]
+  },
+  "evaluation": {
+    "label": "CONNECTED",
+    "score": 90,
+    "required_checks_passed": true,
+    "redline_triggered": false,
+    "failed_checks": [],
+    "evidence": {
+      "expected_key_ms": 2400,
+      "actual_key_ms": 2470,
+      "anchor_distance": 0.04
+    }
+  },
+  "new_opening": {
+    "start_ms": 4300,
+    "key_ms": 4550,
+    "end_ms": 4900,
+    "edge": "right",
+    "anchor_xy": [0.96, 0.72],
+    "action": "duck_foot_kicks_out"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "video_id": "seed_stable_001",
+  "analysis_mode": "demo_cached",
+  "duration_ms": 7200,
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "frames_or_url": "demo://seed_stable_001",
+  "audio_available": true,
+  "user_intent": "找一处陌生人能把这段正经视频接坏的位置"
+}
