@@ -38,13 +38,15 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: Build static export
-        # next.config.ts 里 output: "export"，Vinext 会把静态产物输出到 dist/client。
+        # PAGES_BASE 让 vite.config.ts 设 base，使 Vite 的 modulepreload polyfill
+        # 和动态 chunk 路径都拼成 /luanru-hackathon/ 前缀。
+        env:
+          PAGES_BASE: /luanru-hackathon/
         run: npm run build
 
       - name: Rewrite asset paths for Pages subpath
-        # Pages 部署在 taekchef.github.io/luanru-hackathon/，但产物里的 /assets/、
-        # /scenes/ 是域名根绝对路径，浏览器会请求 taekchef.github.io/assets/ 而 404。
-        # 不用 Next basePath（会让 Vinext 丢失 index.html），改为产物后重写。
+        # 应用代码里 experience.tsx 的 "/scenes/xxx" 是运行时字符串字面量，
+        # Vite base 管不到，由这个脚本补上 /luanru-hackathon 前缀。
         env:
           PAGES_PREFIX: /luanru-hackathon
         run: node scripts/rewrite-paths.mjs dist/client

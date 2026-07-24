@@ -43,7 +43,13 @@ export default defineConfig(async () => {
   // Wrangler snapshots its log path while the Cloudflare plugin is imported.
   const { cloudflare } = await import("@cloudflare/vite-plugin");
 
+  // GitHub Pages 项目站点部署在子路径 /luanru-hackathon/ 下，Vite 的 modulepreload
+  // polyfill 和动态 chunk 路径需要 base 来正确拼接。CI 构建时通过 PAGES_BASE 注入；
+  // 本地 dev 不设，保持根路径 / 。
+  const pagesBase = process.env.PAGES_BASE;
+
   return {
+    base: pagesBase,
     server: isCodexSeatbeltSandbox
       ? { watch: { useFsEvents: false, usePolling: true } }
       : undefined,
