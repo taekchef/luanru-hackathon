@@ -41,6 +41,14 @@ jobs:
         # next.config.ts 里 output: "export"，Vinext 会把静态产物输出到 dist/client。
         run: npm run build
 
+      - name: Rewrite asset paths for Pages subpath
+        # Pages 部署在 taekchef.github.io/luanru-hackathon/，但产物里的 /assets/、
+        # /scenes/ 是域名根绝对路径，浏览器会请求 taekchef.github.io/assets/ 而 404。
+        # 不用 Next basePath（会让 Vinext 丢失 index.html），改为产物后重写。
+        env:
+          PAGES_PREFIX: /luanru-hackathon
+        run: node scripts/rewrite-paths.mjs dist/client
+
       - name: Prepare Pages artifact
         # Vinext 生成的 .assetsignore（给 Cloudflare _assets 用）会让 upload-pages-artifact
         # 误排除 index.html / assets / scenes；_headers 也是 Cloudflare 专用，Pages 不需要。
