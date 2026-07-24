@@ -1,7 +1,6 @@
 "use client";
 
-import { Suspense } from "react";
-import { useSearchParams } from "next/navigation";
+import { useState } from "react";
 import {
   Experience,
   type MainStep,
@@ -20,26 +19,29 @@ const validSteps: MainStep[] = [
   "final",
 ];
 
-// 静态导出走纯客户端渲染：从 URL 查询串读 mode / step，等价于原来的 SSR searchParams。
-// useSearchParams 必须包在 Suspense 里，否则 Next 会让整页退化为动态渲染、静态导出会失败。
-function ExperienceFromQuery() {
-  const searchParams = useSearchParams();
-  const requestedMode = searchParams.get("mode") ?? undefined;
-  const requestedStep = searchParams.get("step") ?? undefined;
-  const initialMode = validModes.includes(requestedMode as Mode)
+// 静态导出下用 next/navigation 的 useSearchParams 不可靠（首次客户端渲染返回空，
+// 深链 ?step=ideas 会失效）。直接读 window.location，行为与组件内已有的
+// useQueryState 完全一致，且不触发 Suspense 降级。
+function readQuery(): { mode: Mode; step: MainStep } {
+  if (typeof window === "undefined") {
+    return { mode: "experience", step: "feed" };
+  }
+  const params = new URL(window.location.href).searchParams;
+  const requestedMode = params.get("mode") ?? "";
+  const requestedStep = params.get("step") ?? "";
+  const mode = validModes.includes(requestedMode as Mode)
     ? (requestedMode as Mode)
     : "experience";
-  const initialStep = validSteps.includes(requestedStep as MainStep)
+  const step = validSteps.includes(requestedStep as MainStep)
     ? (requestedStep as MainStep)
     : "feed";
-
-  return <Experience initialMode={initialMode} initialStep={initialStep} />;
+  return { mode, step };
 }
 
 export default function Home() {
-  return (
-    <Suspense fallback={null}>
-      <ExperienceFromQuery />
-    </Suspense>
-  );
+  // 用 lazy initializer 在首次客户端渲染时就读到 URL 参数；
+  // 服务端/预渲染阶段读到默认值，水合后状态稳定。
+  const [initial] = useState(readQuery);
+
+  return <Experience initialMode={initial.mode} initialStep={initial.step} />;
 }
