@@ -41,6 +41,12 @@ jobs:
         # next.config.ts 里 output: "export"，Vinext 会把静态产物输出到 dist/client。
         run: npm run build
 
+      - name: Prepare Pages artifact
+        # Vinext 生成的 .assetsignore（给 Cloudflare _assets 用）会让 upload-pages-artifact
+        # 误排除 index.html / assets / scenes；_headers 也是 Cloudflare 专用，Pages 不需要。
+        run: |
+          rm -f dist/client/.assetsignore dist/client/_headers
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
